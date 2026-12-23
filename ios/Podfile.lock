@@ -23,6 +23,6 @@ SPEC CHECKSUMS:
   flutter_background_service_ios: 00d31bdff7b4bfe06d32375df358abe0329cf87e
   openhiit_audioplayers_darwin: f35507d2bc072e85ec1666b6623bc947897d07a2
 
-PODFILE CHECKSUM: 1f99857aaa4dbf2b0fac4a9c6d3dca65e6ceb70d
+PODFILE CHECKSUM: ed363180b479bacd62c417123f9a7765fe696f66
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0
