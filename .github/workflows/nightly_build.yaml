@@ -51,7 +51,7 @@ jobs:
           path: build/app/outputs/bundle/debug/app-debug.aab
 
   BuildiOS:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     permissions:
       contents: write
     steps:
