@@ -17,7 +17,43 @@ on:
       - 'ios/**'
 
 jobs:
+  # Downloads the Gradle dependencies once, so the parallel test jobs don't all
+  # hit Maven Central and get rate limited (HTTP 429).
+  warm-gradle-cache:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      # Saves the cache at the end of the job. Keep the path and key in sync
+      # with the restore step in run-tests.
+      - name: Cache Gradle
+        id: gradle-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - uses: subosito/flutter-action@v2
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        with:
+          channel: stable
+          cache: true
+
+      - name: Setup Android SDK
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: android-actions/setup-android@v4
+
+      - name: Build Debug APK to download dependencies
+        if: steps.gradle-cache.outputs.cache-hit != 'true'
+        run: bash scripts/retry_on_network_error.sh flutter build apk --debug
+
   run-tests:
+    needs: warm-gradle-cache
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -43,13 +79,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Cache Gradle
-        uses: actions/cache@v6
+      - name: Restore Gradle cache
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
@@ -63,7 +99,7 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          flutter build apk --target integration_test/${{ matrix.test_file }} --debug
+          bash scripts/retry_on_network_error.sh flutter build apk --target integration_test/${{ matrix.test_file }} --debug
 
       - name: Create test script
         run: |
