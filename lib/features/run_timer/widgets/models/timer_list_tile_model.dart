@@ -5,6 +5,9 @@ class TimerListTileModel<E> {
     required this.interval,
     required this.total,
     required this.seconds,
+    this.set = 1,
+    this.totalSets = 1,
+    this.betweenSets = false,
   });
 
   String action;
@@ -12,12 +15,34 @@ class TimerListTileModel<E> {
   int interval;
   int total;
   int seconds;
+  int set;
+  int totalSets;
+
+  /// Whether this is the rest after a set, before set [set] starts.
+  bool betweenSets;
 
   String intervalString() {
     if (["Rest", "Warmup", "Cooldown", "Get Ready", "Break"].contains(action)) {
       return "";
     }
     return "$interval of $total";
+  }
+
+  String setString() {
+    if (totalSets <= 1) {
+      return "";
+    }
+    final remaining = (totalSets - set);
+    final remainingLabel = remaining > 0 ? "$remaining left" : "last set";
+    return "Set $set of $totalSets • $remainingLabel";
+  }
+
+  /// Label for the rest between sets, announcing the set that follows it.
+  String nextSetString() {
+    if (!betweenSets || totalSets <= 1) {
+      return "";
+    }
+    return "Next: Set $set of $totalSets";
   }
 
   String timeString() {

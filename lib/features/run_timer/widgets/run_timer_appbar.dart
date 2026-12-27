@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-class RunTimerAppBar extends StatefulWidget {
-  final String text;
+class RunTimerAppBar extends StatelessWidget {
+  final String intervalLabel;
+  final String? setLabel;
+  final String? totalLabel;
 
-  const RunTimerAppBar({super.key, required this.text});
+  const RunTimerAppBar(
+      {super.key, required this.intervalLabel, this.setLabel, this.totalLabel});
 
-  @override
-  RunTimerAppBarState createState() => RunTimerAppBarState();
-}
-
-class RunTimerAppBarState extends State<RunTimerAppBar> {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
@@ -35,12 +33,39 @@ class RunTimerAppBarState extends State<RunTimerAppBar> {
               ),
             )),
       ),
-      const Spacer(),
-      Text(
-        widget.text,
-        style: TextStyle(color: Colors.white, fontSize: 30),
+      // Scale the labels down rather than overflow next to the buttons.
+      Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                intervalLabel,
+                style: const TextStyle(color: Colors.white, fontSize: 30),
+              ),
+              if (setLabel != null && setLabel!.isNotEmpty)
+                Text(
+                  setLabel!,
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: .9),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600),
+                ),
+              if (totalLabel != null && totalLabel!.isNotEmpty)
+                Text(
+                  totalLabel!,
+                  key: const Key("run-timer-total-label"),
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: .9),
+                      fontSize: 16,
+                      fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
+            ],
+          ),
+        ),
       ),
-      const Spacer(),
       const SizedBox(
         width: 50,
         height: 50,
